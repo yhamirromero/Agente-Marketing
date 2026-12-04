@@ -1,0 +1,16 @@
+{
+  "nombre_marca": "Pizzeria La Bella Airosa",
+  "colores": {
+    "primario": "#D62F2F",
+    "secundario": "#F5B942",
+    "texto": "#FFFFFF",
+    "fondo": "#1A1A1A"
+  },
+  "tipografia": {
+    "titulo": "arialbd.ttf",
+    "cuerpo": "arial.ttf"
+  },
+  "posicion_logo": "superior_derecha",
+  "estilo": "moderno_juvenil",
+  "hashtag_marca": "#LaBellaAirosa"
+}
