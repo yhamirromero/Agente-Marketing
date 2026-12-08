@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 analizador_imagen.py - Ojos del Agente
-Analiza imágenes para detectar sujetos, colores y zonas seguras.
+Analiza imágenes para detectar zonas seguras y colores dominantes.
 """
 
 from PIL import Image
@@ -12,14 +12,8 @@ from pathlib import Path
 class AnalizadorImagen:
     """Analiza contenido visual para guiar la edición inteligente."""
     
-    def __init__(self):
-        self.modelo_carga = False
-    
     def analizar(self, ruta_imagen: Path) -> dict:
-        """
-        Realiza análisis básico de imagen sin dependencias pesadas.
-        Retorna metadatos útiles para el editor.
-        """
+        """Realiza análisis básico de imagen sin dependencias pesadas."""
         try:
             img = Image.open(ruta_imagen).convert("RGB")
             ancho, alto = img.size
@@ -47,11 +41,9 @@ class AnalizadorImagen:
     
     def _detectar_zona_segura(self, img, ancho, alto):
         """Detecta áreas con menos detalle para colocar texto."""
-        # Convertir a escala de grises y calcular varianza local
         gris = img.convert("L")
         array = np.array(gris)
         
-        # Dividir en cuadrícula 3x3 y encontrar celda con menor varianza
         h_tercio = alto // 3
         w_tercio = ancho // 3
         
@@ -75,7 +67,6 @@ class AnalizadorImagen:
         img_small = img.resize((100, 100))
         array = np.array(img_small).reshape(-1, 3)
         
-        # K-means simplificado (usando solo centroide)
         centroides = []
         for _ in range(3):
             idx = np.random.randint(0, len(array))
