@@ -31,14 +31,14 @@ class ProcesadorImagen:
     
     def crear_post_cuadrado(self, imagen_path: Path, texto_superior: str = "", texto_inferior: str = "") -> Path:
         """Genera post 1080x1080 con edicion adaptativa."""
-        # Analizar imagen primero
+        # 1. Analizar imagen PRIMERO
         analisis = self.analizador.analizar(imagen_path)
         
-        # Abrir y redimensionar
+        # 2. Abrir y redimensionar
         img = Image.open(imagen_path).convert("RGB")
         img.thumbnail((1080, 1080), Image.Resampling.LANCZOS)
         
-        # Crear lienzo
+        # 3. Crear lienzo
         lienzo = Image.new("RGB", (1080, 1080), self.config["colores"]["fondo"])
         x_img = (1080 - img.width) // 2
         y_img = (1080 - img.height) // 2
@@ -46,12 +46,12 @@ class ProcesadorImagen:
         
         draw = ImageDraw.Draw(lienzo)
         
-        # Determinar color de texto segun brillo de zona segura
+        # 4. Determinar color de texto segun brillo de zona segura
         brillo_zona = analisis["brillo_promedio"]
         color_texto = "#FFFFFF" if brillo_zona < 128 else "#000000"
         color_fondo_texto = (0, 0, 0, 180) if brillo_zona >= 128 else (255, 255, 255, 180)
         
-        # Texto superior adaptativo
+        # 5. Texto superior adaptativo
         if texto_superior:
             fuente = self._cargar_fuente(60)
             bbox = draw.textbbox((0, 0), texto_superior, font=fuente)
@@ -61,7 +61,7 @@ class ProcesadorImagen:
             draw.rectangle([tx - 20, 30, tx + tw + 20, 110], fill=color_fondo_texto)
             draw.text((tx, 40), texto_superior, font=fuente, fill=color_texto)
         
-        # Texto inferior adaptativo
+        # 6. Texto inferior adaptativo
         if texto_inferior:
             fuente = self._cargar_fuente(50)
             bbox = draw.textbbox((0, 0), texto_inferior, font=fuente)
@@ -71,15 +71,17 @@ class ProcesadorImagen:
             draw.rectangle([tx - 20, 970, tx + tw + 20, 1050], fill=color_fondo_texto)
             draw.text((tx, 980), texto_inferior, font=fuente, fill=color_texto)
         
-        # Guardar
+        # 7. Guardar
         output_path = self.output_dir / f"post_{Path(imagen_path).stem}.png"
         lienzo.save(output_path, quality=95)
         return output_path
     
     def crear_historia_vertical(self, imagen_path: Path, texto_central: str = "") -> Path:
-        """Genera historia 1080x1920 con texto en zona segura detectada."""
+        """Genera historia 1080x1920 con texto en zona segura detectada por IA."""
+        # 1. Analizar imagen
         analisis = self.analizador.analizar(imagen_path)
         
+        # 2. Preparar lienzo
         img = Image.open(imagen_path).convert("RGB")
         img.thumbnail((1080, 1920), Image.Resampling.LANCZOS)
         
@@ -88,6 +90,7 @@ class ProcesadorImagen:
         y_img = (1920 - img.height) // 2
         lienzo.paste(img, (x_img, y_img))
         
+        # 3. Colocar texto en ZONA SEGURA detectada
         if texto_central:
             draw = ImageDraw.Draw(lienzo)
             fuente = self._cargar_fuente(70)
@@ -95,14 +98,15 @@ class ProcesadorImagen:
             tw = bbox[2] - bbox[0]
             th = bbox[3] - bbox[1]
             
-            # Usar zona segura detectada por IA
+            # Usar coordenadas de zona segura del analisis
             zx = analisis["zona_segura"]["centro_x"] - tw // 2
             zy = analisis["zona_segura"]["centro_y"] - th // 2
             
-            # Ajustar si sale de limites
+            # Ajustar si sale de limites seguros
             zx = max(20, min(zx, 1060 - tw))
             zy = max(200, min(zy, 1700 - th))
             
+            # Color adaptativo
             brillo = analisis["brillo_promedio"]
             color_txt = "#FFF" if brillo < 128 else "#000"
             color_bg = (0, 0, 0, 180) if brillo >= 128 else (255, 255, 255, 180)
@@ -110,6 +114,7 @@ class ProcesadorImagen:
             draw.rectangle([zx - 30, zy - 20, zx + tw + 30, zy + th + 20], fill=color_bg)
             draw.text((zx, zy), texto_central, font=fuente, fill=color_txt)
         
+        # 4. Guardar
         output_path = self.output_dir / f"historia_{Path(imagen_path).stem}.png"
         lienzo.save(output_path, quality=95)
         return output_path
