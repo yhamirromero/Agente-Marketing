@@ -12,5 +12,12 @@
   },
   "posicion_logo": "superior_derecha",
   "estilo": "moderno_juvenil",
-  "hashtag_marca": "#LaBellaAirosa"
+  "hashtag_marca": "#LaBellaAirosa",
+  "tono_voz": "casual_calido",
+  "objetivo_principal": "ventas_directas",
+  "palabras_prohibidas": ["barato", "low cost", "descuento"],
+  "frases_clave": ["hecho con amor", "sabor auténtico", "ingredientes frescos"],
+  "productos_estrella": ["Pizza Hawaiana", "Pepperoni Especial", "Lasagna Casera"],
+  "horarios_destacados": "Lun-Dom 12:00-22:00",
+  "ubicacion": "Centro de Pachuca"
 }
